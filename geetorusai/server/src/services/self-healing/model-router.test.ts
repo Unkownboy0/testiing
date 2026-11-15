@@ -187,6 +187,31 @@ describe("HybridModelRouter", () => {
       "gpt-4o-mini",
     ]);
   });
+  it("executes speculative pipeline, saves tokens, and tracks usage on both draft and verifier models", async () => {
+    const res = await router.executeSpeculativePipeline({
+      prompt: "Refactor database query caching layer to support TTL eviction",
+      draftFn: async () => ({
+        text: "--- a/cache.ts\n+++ b/cache.ts\n+export const ttlCache = new Map();",
+        promptTokens: 120,
+        completionTokens: 40,
+      }),
+      verifyFn: async () => ({
+        text: JSON.stringify({ approved: true, critique: "Clean and concise" }),
+        promptTokens: 200,
+        completionTokens: 25,
+      }),
+    });
+
+    expect(res.success).toBe(true);
+    expect(res.strategyUsed).toBe("speculative_draft");
+    expect(res.metrics.estimatedSavingsUsd).toBeGreaterThan(0);
+
+    // Verify token tracking
+    const draftUsage = router.tokenTracker.getUsage("glm-5.3-flash:cloud");
+    const verifierUsage = router.tokenTracker.getUsage("gpt-4o-mini");
+    expect(draftUsage.totalTokens).toBe(160);
+    expect(verifierUsage.totalTokens).toBe(225);
+  });
 });
 
 describe("estimateTokens", () => {

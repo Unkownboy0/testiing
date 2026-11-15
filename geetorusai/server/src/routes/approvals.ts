@@ -211,6 +211,17 @@ export function approvalRoutes(
     res.json(result.map((approval) => redactApprovalPayload(approval)));
   });
 
+  router.post("/companies/:companyId/approvals/reap", async (req, res) => {
+    const companyId = req.params.companyId as string;
+    assertCompanyAccess(req, companyId);
+    assertBoard(req);
+    const expirationMs = typeof req.body?.expirationMs === "number" && req.body.expirationMs > 0
+      ? req.body.expirationMs
+      : undefined;
+    const expiredIds = await svc.reapExpiredApprovals(companyId, expirationMs);
+    res.json({ reapedCount: expiredIds.length, expiredApprovalIds: expiredIds });
+  });
+
   router.get("/approvals/:id", async (req, res) => {
     const id = req.params.id as string;
     const approval = await getAccessibleResource(req, res, svc.getById(id), "Approval not found");

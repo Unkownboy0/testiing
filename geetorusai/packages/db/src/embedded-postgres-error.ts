@@ -24,15 +24,33 @@ function summarizeRecentLogs(recentLogs: string[]): string | null {
 
 function detectEmbeddedPostgresHint(recentLogs: string[]): string | null {
   const haystack = recentLogs.join("\n").toLowerCase();
-  if (!haystack.includes("could not create shared memory segment")) {
-    return null;
+  if (haystack.includes("could not create shared memory segment")) {
+    return (
+      "Embedded PostgreSQL bootstrap could not allocate shared memory. " +
+      "On macOS, this usually means the host's kern.sysv.shm* limits are too low for another local PostgreSQL cluster. " +
+      "Stop other local PostgreSQL servers or raise the shared-memory sysctls, then retry."
+    );
   }
 
-  return (
-    "Embedded PostgreSQL bootstrap could not allocate shared memory. " +
-    "On macOS, this usually means the host's kern.sysv.shm* limits are too low for another local PostgreSQL cluster. " +
-    "Stop other local PostgreSQL servers or raise the shared-memory sysctls, then retry."
-  );
+  if (
+    haystack.includes("shared memory block") ||
+    haystack.includes("could not attach to shared memory") ||
+    haystack.includes("lock file \"postmaster.pid\" already exists") ||
+    haystack.includes("is another postmaster already running")
+  ) {
+    if (process.platform === "win32") {
+      return (
+        "Embedded PostgreSQL detected a stale postmaster process or shared memory lock on Windows. " +
+        "Run in PowerShell: Stop-Process -Name postgres -Force -ErrorAction SilentlyContinue, remove postmaster.pid from the data directory, and restart."
+      );
+    }
+    return (
+      "Embedded PostgreSQL detected a stale postmaster lock file or port conflict. " +
+      "Ensure no orphan postgres process is running and remove postmaster.pid if stale."
+    );
+  }
+
+  return null;
 }
 
 export function createEmbeddedPostgresLogBuffer(limit = DEFAULT_RECENT_LOG_LIMIT): {

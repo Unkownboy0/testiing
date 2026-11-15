@@ -156,6 +156,12 @@ export function chatChannelRoutes(db: Db, options: ChatChannelRouteOptions) {
 
   router.post("/chat-endpoints/:endpointId/photon/inspect", validate(inspectPhotonProjectSchema), async (req, res) => {
     if (!(await assertEndpointManagementAccess(req, res))) return;
+    if (process.env.GEETORUS_EXPERIMENTAL_PHOTON !== "true") {
+      res.status(403).json({
+        error: "Photon iMessage integration is experimental and requires live qualification. Enable with GEETORUS_EXPERIMENTAL_PHOTON=true.",
+      });
+      return;
+    }
     res.set("Cache-Control", "no-store");
     res.json(await service.inspectPhoton(endpointId(req), req.body));
   });

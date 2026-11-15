@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B1320; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    .slide-container { width: 1280px; min-height: 720px; position: relative; padding: 48px; display: flex; flex-direction: column; }
+    .top-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0D9488; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; text-transform: uppercase; color: #94A3B8; }
+    .heading { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+    .grid-line { height: 1px; background: #1E293B; width: 100%; }
+    .page-num { position: absolute; bottom: 48px; right: 48px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    .lane { border-bottom: 1px solid #1E293B; padding-bottom: 24px; margin-bottom: 24px; display: flex; gap: 48px; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="top-line"></div>
+    <div class="flex justify-between items-start mb-12">
+      <div class="mono">Section 05 // Strategic Opportunity</div>
+      <div class="heading">Recommended Product Strategy</div>
+    </div>
+
+    <div class="flex-1 flex flex-col">
+      <div class="lane">
+        <div class="w-1/4">
+          <div class="mono text-[#0D9488] mb-2">Bet 01</div>
+          <div class="text-xl font-bold">Neutral Recovery</div>
+        </div>
+        <div class="w-3/4">
+          <p class="text-sm text-[#94A3B8] leading-relaxed">Hardening the durable transport and reconciliation logic to become the **"PostgreSQL of Agent State."** Position GeetorusAI as the default runtime for long-running, mission-critical autonomous tasks that cannot afford a network-induced failure.</p>
+        </div>
+      </div>
+
+      <div class="lane">
+        <div class="w-1/4">
+          <div class="mono text-[#0D9488] mb-2">Bet 02</div>
+          <div class="text-xl font-bold">Portable Governance</div>
+        </div>
+        <div class="w-3/4">
+          <p class="text-sm text-[#94A3B8] leading-relaxed">Exposing implemented budgets, approvals, and sandboxing as a **"Governance-as-Code"** SDK. Allow enterprise IT to set policies once and enforce them across Claude, Gemini, and local Ollama instances simultaneously.</p>
+        </div>
+      </div>
+
+      <div class="lane border-none">
+        <div class="w-1/4">
+          <div class="mono text-[#0D9488] mb-2">Bet 03</div>
+          <div class="text-xl font-bold">Evidence as Moat</div>
+        </div>
+        <div class="w-3/4">
+          <p class="text-sm text-[#94A3B8] leading-relaxed">Productizing the deep audit logs and memory confidence scores into a **"Trust Dashboard."** Shift the narrative from "Black-box AI" to "Auditable Operations," providing CFOs with the verifiable cost/benefit evidence they currently lack.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">[ 12 / 14 ]</div>
+  </div>
+</body>
+</html>

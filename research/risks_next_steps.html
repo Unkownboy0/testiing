@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B1320; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    .slide-container { width: 1280px; min-height: 720px; position: relative; padding: 48px; display: flex; flex-direction: column; }
+    .top-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0D9488; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; text-transform: uppercase; color: #94A3B8; }
+    .heading { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+    .grid-line { height: 1px; background: #1E293B; width: 100%; }
+    .page-num { position: absolute; bottom: 48px; right: 48px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #1E293B; padding: 8px; font-size: 12px; }
+    th { font-family: 'JetBrains Mono', monospace; color: #94A3B8; text-transform: uppercase; background: #111827; text-align: left; }
+    .risk-low { color: #0D9488; }
+    .risk-high { color: #D97706; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="top-line"></div>
+    <div class="flex justify-between items-start mb-12">
+      <div class="mono">Section 06 // Roadmap</div>
+      <div class="heading">Risks, Decisions, and Next 30 Days</div>
+    </div>
+
+    <div class="flex gap-12 flex-1">
+      <div class="w-1/2 flex flex-col">
+        <div class="mono mb-4">Critical Risk Matrix</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Risk</th>
+              <th>Impact</th>
+              <th>Mitigation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>WSS Bridge Security</td>
+              <td class="risk-high">High</td>
+              <td>Third-party penetration audit of the Rust runner protocol.</td>
+            </tr>
+            <tr>
+              <td>Multi-tenant Isolation</td>
+              <td class="risk-high">High</td>
+              <td>Hardened Firecracker/gVisor runtime for hosted nodes.</td>
+            </tr>
+            <tr>
+              <td>Model API Instability</td>
+              <td class="risk-low">Medium</td>
+              <td>Diversified provider registry and automatic fallback logic.</td>
+            </tr>
+            <tr>
+              <td>Market Overcrowding</td>
+              <td class="risk-low">Medium</td>
+              <td>Pivot to "Control Plane" positioning to avoid direct IDE competition.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="w-1/2 flex flex-col">
+        <div class="mono mb-4 text-[#0D9488]">Next 30 Days Action Items</div>
+        <div class="space-y-4">
+          <div class="p-4 border border-[#0D9488] bg-[#0D9488]/5">
+            <div class="mono text-xs mb-1 text-[#0D9488]">Action 01</div>
+            <div class="font-bold mb-1">Finalize Recovery Documentation</div>
+            <p class="text-xs text-[#94A3B8]">Harden the evidence trail for the durable transport protocol to support enterprise pre-sales.</p>
+          </div>
+          <div class="p-4 border border-[#1E293B] bg-[#111827]">
+            <div class="mono text-xs mb-1">Action 02</div>
+            <div class="font-bold mb-1">Prototype "Trust Dashboard" UI</div>
+            <p class="text-xs text-[#94A3B8]">Design the management interface for existing budget and approval implementation.</p>
+          </div>
+          <div class="p-4 border border-[#1E293B] bg-[#111827]">
+            <div class="mono text-xs mb-1">Action 03</div>
+            <div class="font-bold mb-1">Provider Benchmarking</div>
+            <p class="text-xs text-[#94A3B8]">Establish baseline reliability metrics for Grok, Gemini, and Claude adapters.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">[ 14 / 14 ]</div>
+  </div>
+</body>
+</html>

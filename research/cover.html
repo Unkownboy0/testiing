@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B1320; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    .slide-container { width: 1280px; min-height: 720px; position: relative; padding: 48px; display: flex; flex-direction: column; overflow: hidden; }
+    .top-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0D9488; }
+    .mono { font-family: 'JetBrains+Mono', monospace; font-size: 14px; text-transform: uppercase; color: #94A3B8; }
+    .display { font-size: 72px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+    .grid-line { height: 1px; background: #1E293B; width: 100%; }
+    .page-num { position: absolute; bottom: 48px; right: 48px; color: #94A3B8; font-family: 'JetBrains+Mono', monospace; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="top-line"></div>
+    <div class="mono mb-4">Internal Systems Audit / Strategy / v1.0.0</div>
+    
+    <div class="flex-1 flex flex-col justify-end pb-12">
+      <div class="grid-line mb-8"></div>
+      <div class="display mb-6">GeetorusAI</div>
+      <div class="max-w-2xl text-2xl text-[#94A3B8] leading-relaxed">
+        Product strategy, competitive positioning, and implementation plan based on a read-only audit of the public repository and current first-party competitor sources.
+      </div>
+    </div>
+    
+    <div class="page-num">[ 01 / 14 ]</div>
+  </div>
+</body>
+</html>

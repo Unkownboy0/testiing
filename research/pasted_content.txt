@@ -1,0 +1,122 @@
+GEETORUSAI — DEEP PRODUCT RESEARCH AND REPOSITORY AUDIT
+Act as a senior product strategist, staff software architect, cybersecurity reviewer, engineering program manager, and technology market researcher.
+
+**Repository:** https://github.com/Unkownboy0/testiing.git
+Objective
+Conduct a rigorous, evidence-based investigation of GeetorusAI before creating two separate deliverables:
+
+1. A professional, visually rich, 14-slide product strategy PowerPoint presentation.
+2. A comprehensive, actionable technical implementation plan.
+
+Do not immediately generate the final PPT. First investigate the actual product and establish verified findings.
+Phase 1 — Inspect the Actual Product
+Inspect all accessible repository files relevant to:
+
+- README and product documentation
+- Project structure, packages and dependencies
+- Frontend, backend, APIs and database
+- Agent orchestration and multi-agent collaboration
+- Model providers, adapters and routing
+- Tool execution and sandboxing
+- Permissions, approval workflows and security boundaries
+- Budgets, token tracking and cost management
+- Memory, context management and recovery mechanisms
+- Integrations and deployment
+- Automated tests, CI/CD and error handling
+
+Read relevant source files and tests rather than relying only on README descriptions.
+
+For each important capability, classify it as:
+
+- Verified implemented
+- Partially implemented
+- Planned or documented only
+- Not found
+- Unable to verify
+
+Cite the exact file paths and, when possible, line numbers or test evidence. Never invent repository findings. State which directories or files could not be accessed.
+Phase 2 — Product and Market Research
+Research current competitors using authoritative and recent sources, including Paperclip, OpenHands, OpenClaw, Cursor, Claude Code, relevant agent frameworks and workflow automation platforms.
+
+Investigate:
+
+- Target customers and their actual problems
+- Competitor capabilities, positioning and business models
+- Open-source licensing and deployment options where verified
+- Security and governance capabilities
+- Model flexibility, execution reliability and cost controls
+- Genuine differentiation opportunities for GeetorusAI
+
+Provide dated source links. Distinguish verified facts, analysis, assumptions and unknowns. Do not claim GeetorusAI is superior without comparative evidence.
+Phase 3 — Deliverable A: Product Strategy PPT
+Create an editable PowerPoint (.pptx), approximately 14 slides, in English.
+
+Design theme: bold brutalism using black, white, sand/sandalwood and restrained blue accents. Use clear typography, strong grids, architecture diagrams, workflow visuals, meaningful charts and realistic product-interface visuals.
+
+Suggested slide structure:
+
+1. Title and product positioning
+2. Executive summary
+3. Customer problems and urgency
+4. GeetorusAI product vision
+5. Verified current capabilities
+6. Product architecture
+7. End-to-end agent execution workflow
+8. Target customers and use cases
+9. Competitive landscape
+10. Differentiation and strategic advantage
+11. Security, governance and cost controls
+12. Product gaps and opportunities
+13. Roadmap and measurable milestones
+14. Strategic vision, risks and next steps
+
+Adapt the slide structure to the evidence. Clearly label future concepts as proposed features, not existing capabilities. Avoid overcrowded slides, generic claims and fabricated market statistics.
+Phase 4 — Deliverable B: Detailed Implementation Plan
+Create a separate, comprehensive technical implementation document. Do not make it a copy of the presentation.
+
+Include:
+
+1. Executive overview and scope
+2. Repository baseline and current architecture
+3. Verified feature inventory and technical debt
+4. Prioritized capability gap matrix
+5. Proposed target architecture and architecture decision records
+6. Feature-by-feature implementation specifications
+7. Backend, frontend, database, agent orchestration and integration changes
+8. API and data-model changes where justified
+9. Authentication, authorization, secret handling, sandboxing and prompt-injection defenses
+10. Budget enforcement, observability and reliability
+11. Unit, integration, end-to-end, security and regression testing
+12. Reproducible benchmarks and evaluation methodology
+13. Migration, deployment, rollback and recovery procedures
+14. Phased roadmap with dependencies and deliverables
+15. Acceptance criteria for every major workstream
+16. Risks, mitigations, unresolved questions and assumptions
+17. Task backlog with unique IDs, priorities, dependencies and completion criteria
+
+For every major feature, specify:
+
+- Problem being solved
+- Current evidence
+- Proposed solution
+- Relevant files or modules to inspect/change
+- Dependencies
+- Implementation steps
+- Tests required
+- Security and failure cases
+- Measurable acceptance criteria
+
+Use phases such as baseline validation, critical fixes, core capabilities, integrations, hardening and release readiness. Estimate effort only when enough evidence exists; otherwise label estimates as provisional.
+Quality Requirements
+
+- Do not modify source code during this research task.
+- Do not invent features, test results, performance numbers, customers, revenue or market share.
+- Do not recommend replacing working architecture without evidence.
+- Prefer incremental, backward-compatible changes.
+- Optimize for correctness, security, reliability and maintainability before adding complexity.
+- Make recommendations measurable and testable.
+- Record source URLs, access dates, repository paths and uncertainties.
+- Save both deliverables as separate files, plus a source/evidence register and executive summary.
+- Verify the generated PPTX opens correctly, slide text is readable, diagrams are not clipped and the final document is internally consistent.
+
+First return a short research plan and identify any access limitations. Then conduct the audit and research before generating the final artifacts.

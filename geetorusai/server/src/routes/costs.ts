@@ -270,7 +270,45 @@ export function costRoutes(
     res.json(rows);
   });
 
-  router.get("/companies/:companyId/costs/quota-windows", async (req, res) => {
+    router.get("/companies/:companyId/costs/export", async (req, res) => {
+    const companyId = req.params.companyId as string;
+    assertCompanyAccess(req, companyId);
+    if (!(await assertCompanyCostReadAllowed(req, res, companyId))) return;
+    const range = parseCostDateRange(req.query);
+    const byAgentData = await costs.byAgent(companyId, range);
+    const byProviderData = await costs.byProvider(companyId, range);
+
+    const lines: string[] = [];
+    lines.push("# GeetorusAI Cost and Spending Report");
+    lines.push(`# Company ID: ${companyId}`);
+    lines.push(`# Generated: ${new Date().toISOString()}`);
+    if (range?.from) lines.push(`# Date Range Start: ${range.from.toISOString()}`);
+    if (range?.to) lines.push(`# Date Range End: ${range.to.toISOString()}`);
+    lines.push("");
+    lines.push("Category,Name,ModelOrStatus,SpendUSD,InputTokens,CachedTokens,OutputTokens,Runs");
+
+    for (const a of byAgentData) {
+      const spendUsd = (Number(a.costCents || 0) / 100).toFixed(4);
+      const safeName = (a.agentName || a.agentId || "").replaceAll('"', '""');
+      const safeStatus = (a.agentStatus || "").replaceAll('"', '""');
+      const totalRuns = (a.apiRunCount || 0) + (a.subscriptionRunCount || 0);
+      lines.push(`Agent,"${safeName}","${safeStatus}",${spendUsd},${a.inputTokens || 0},${a.cachedInputTokens || 0},${a.outputTokens || 0},${totalRuns}`);
+    }
+
+    for (const p of byProviderData) {
+      const spendUsd = (Number(p.costCents || 0) / 100).toFixed(4);
+      const safeProvider = (p.provider || "").replaceAll('"', '""');
+      const safeModel = (p.model || "").replaceAll('"', '""');
+      const totalRuns = (p.apiRunCount || 0) + (p.subscriptionRunCount || 0);
+      lines.push(`Provider,"${safeProvider}","${safeModel}",${spendUsd},${p.inputTokens || 0},${p.cachedInputTokens || 0},${p.outputTokens || 0},${totalRuns}`);
+    }
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="geetorus-cost-export-${companyId.slice(0, 8)}.csv"`);
+    res.status(200).send(lines.join("\r\n"));
+  });
+
+router.get("/companies/:companyId/costs/quota-windows", async (req, res) => {
     const companyId = req.params.companyId as string;
     assertCompanyAccess(req, companyId);
     assertBoard(req);

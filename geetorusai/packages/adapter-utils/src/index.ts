@@ -169,4 +169,23 @@ export {
   renderPonytailOptimizationMandate,
   compactExecutionHistory,
 } from "./ponytail-optimizer.js";
-
+export type {
+  SpeculativeExecutionConfig,
+  SpeculativeSuitability,
+  PatchValidationResult,
+  VerificationResult,
+  SpeculativeExecutionMetrics,
+  SpeculativeExecutionResult,
+  SpeculativeTurnParams,
+  DraftModelInvocation,
+  VerifierModelInvocation,
+  DirectFrontierInvocation,
+} from "./speculative-engine.js";
+export {
+  DEFAULT_SPECULATIVE_CONFIG,
+  isSpeculativeExecutionEligible,
+  validateCandidatePatch,
+  renderVerificationPrompt,
+  parseVerificationResponse,
+  executeSpeculativeTurn,
+} from "./speculative-engine.js";

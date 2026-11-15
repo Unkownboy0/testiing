@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B1320; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    .slide-container { width: 1280px; min-height: 720px; position: relative; padding: 48px; display: flex; flex-direction: column; }
+    .top-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0D9488; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; text-transform: uppercase; color: #94A3B8; }
+    .heading { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+    .grid-line { height: 1px; background: #1E293B; width: 100%; }
+    .page-num { position: absolute; bottom: 48px; right: 48px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #1E293B; padding: 8px; font-size: 12px; }
+    th { font-family: 'JetBrains Mono', monospace; color: #94A3B8; text-transform: uppercase; background: #111827; }
+    .dot-full { color: #0D9488; }
+    .dot-half { color: #D97706; }
+    .dot-none { color: #1E293B; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="top-line"></div>
+    <div class="flex justify-between items-start mb-8">
+      <div class="mono">Section 04 // Market Synthesis</div>
+      <div class="heading">Where Competitors Stop</div>
+    </div>
+
+    <div class="flex-1 overflow-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Governance (RBAC/Audit)</th>
+            <th>Runtime Portability</th>
+            <th>Durable Recovery</th>
+            <th>Tenant Boundary</th>
+            <th>Unified Cost Semantics</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="font-bold text-[#0D9488]">GeetorusAI</td>
+            <td class="text-center dot-full">● Verified</td>
+            <td class="text-center dot-full">● Verified</td>
+            <td class="text-center dot-full">● Verified</td>
+            <td class="text-center dot-half">◐ Partial</td>
+            <td class="text-center dot-full">● Verified</td>
+          </tr>
+          <tr>
+            <td>Paperclip</td>
+            <td class="text-center dot-full">● Verified</td>
+            <td class="text-center dot-half">◐ Partial</td>
+            <td class="text-center dot-half">◐ Partial</td>
+            <td class="text-center dot-none">○ Not Bound</td>
+            <td class="text-center dot-half">◐ Partial</td>
+          </tr>
+          <tr>
+            <td>OpenHands</td>
+            <td class="text-center dot-half">◐ Enterprise</td>
+            <td class="text-center dot-full">● Verified</td>
+            <td class="text-center dot-none">○ Not Bound</td>
+            <td class="text-center dot-none">○ Not Bound</td>
+            <td class="text-center dot-none">○ Not Bound</td>
+          </tr>
+          <tr>
+            <td>Cursor</td>
+            <td class="text-center dot-full">● Enterprise</td>
+            <td class="text-center dot-none">○ Locked</td>
+            <td class="text-center dot-full">● Verified</td>
+            <td class="text-center dot-full">● SOC2/ISO</td>
+            <td class="text-center dot-half">◐ Partial</td>
+          </tr>
+          <tr>
+            <td>LangGraph</td>
+            <td class="text-center dot-none">○ Framework</td>
+            <td class="text-center dot-full">● Verified</td>
+            <td class="text-center dot-full">● Persistence</td>
+            <td class="text-center dot-none">○ Developer Risk</td>
+            <td class="text-center dot-none">○ Not Bound</td>
+          </tr>
+          <tr>
+            <td>CrewAI</td>
+            <td class="text-center dot-full">● Enterprise</td>
+            <td class="text-center dot-full">● Managed</td>
+            <td class="text-center dot-half">◐ Flows</td>
+            <td class="text-center dot-half">◐ Partial</td>
+            <td class="text-center dot-none">○ Not Bound</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-8 grid grid-cols-2 gap-8 text-[11px] text-[#94A3B8]">
+      <p>● **Verified**: Documented feature with matching implementation evidence or first-party claim for managed products.</p>
+      <p>◐ **Partial/Enterprise**: Feature exists but is restricted to enterprise tiers, specific deployments, or documented as limited.</p>
+      <p>○ **Not Bound/Developer Risk**: The framework provides primitives but leaves security/cost boundaries to the developer/operator.</p>
+      <p>*Matrix reflects state as of 2026-10-29 research pass. Managed-product claims are treated as facts without independent validation.</p>
+    </div>
+
+    <div class="page-num">[ 10 / 14 ]</div>
+  </div>
+</body>
+</html>

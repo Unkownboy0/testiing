@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B1320; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    .slide-container { width: 1280px; min-height: 720px; position: relative; padding: 48px; display: flex; flex-direction: column; }
+    .top-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0D9488; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; text-transform: uppercase; color: #94A3B8; }
+    .heading { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+    .grid-line { height: 1px; background: #1E293B; width: 100%; }
+    .page-num { position: absolute; bottom: 48px; right: 48px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    .quadrant { border: 1px solid #1E293B; height: 100%; position: relative; }
+    .axis { position: absolute; background: #1E293B; }
+    .axis-v { width: 1px; height: 100%; left: 50%; top: 0; }
+    .axis-h { height: 1px; width: 100%; top: 50%; left: 0; }
+    .label { position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94A3B8; }
+    .whitespace-target { position: absolute; top: 25%; left: 75%; transform: translate(-50%, -50%); border: 1px dashed #0D9488; background: #0D9488/10; padding: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="top-line"></div>
+    <div class="flex justify-between items-start mb-12">
+      <div class="mono">Section 05 // Strategic Opportunity</div>
+      <div class="heading">Whitespace: Neutral Governance for Agent Operations</div>
+    </div>
+
+    <div class="flex gap-12 flex-1">
+      <div class="w-2/5 flex flex-col justify-center">
+        <div class="text-4xl font-bold mb-8 leading-tight">The opening is not another agent UI.</div>
+        <p class="text-xl text-[#94A3B8] leading-relaxed">It is portable governance, reliability evidence, and cost control across disparate runtimes. GeetorusAI wins by being the **"Control Plane for Autonomous Teams"** regardless of which LLM they use.</p>
+      </div>
+
+      <div class="w-3/5 flex flex-col">
+        <div class="quadrant">
+          <div class="axis axis-v"></div>
+          <div class="axis axis-h"></div>
+          
+          <div class="label top-1/2 left-2 -translate-y-1/2 -rotate-90">Low Trust / Managed</div>
+          <div class="label top-1/2 right-2 -translate-y-1/2 rotate-90">High Trust / Custom</div>
+          <div class="label left-1/2 top-2 -translate-x-1/2">Autonomous Operations</div>
+          <div class="label left-1/2 bottom-2 -translate-x-1/2">Productivity Utilities</div>
+          
+          <div class="whitespace-target">
+            <div class="mono text-xs text-[#0D9488] mb-1">GeetorusAI Wedge</div>
+            <div class="text-sm font-bold">Stateful Governance</div>
+          </div>
+          
+          <div class="absolute top-[75%] left-[25%] opacity-40"><div class="mono text-[10px]">Coding Agents</div></div>
+          <div class="absolute top-[25%] left-[25%] opacity-40"><div class="mono text-[10px]">Visual Flows</div></div>
+        </div>
+        <div class="mt-6 text-xs text-[#94A3B8] italic text-center">
+          Market positioning chart mapping trust requirements vs operational complexity.
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">[ 11 / 14 ]</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B1320; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    .slide-container { width: 1280px; min-height: 720px; position: relative; padding: 48px; display: flex; flex-direction: column; }
+    .top-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0D9488; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; text-transform: uppercase; color: #94A3B8; }
+    .heading { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+    .grid-line { height: 1px; background: #1E293B; width: 100%; }
+    .page-num { position: absolute; bottom: 48px; right: 48px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    .stack-layer { border: 1px solid #1E293B; padding: 12px 24px; background: #111827; display: flex; justify-content: space-between; align-items: center; }
+    .active-layer { border-color: #0D9488; background: #0D9488/5; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="top-line"></div>
+    <div class="flex justify-between items-start mb-12">
+      <div class="mono">Section 03 // Technical Deep-Dive</div>
+      <div class="heading">Provider Neutrality is a Strong Wedge</div>
+    </div>
+
+    <div class="flex gap-12 flex-1">
+      <div class="w-1/2 flex flex-col justify-center space-y-4">
+        <div class="mono mb-2">Adapter Architecture</div>
+        <div class="stack-layer">
+          <span>Enterprise Gateways</span>
+          <span class="mono text-xs text-[#0D9488]">Hermes, OpenClaw</span>
+        </div>
+        <div class="stack-layer active-layer">
+          <span>Hosted Providers</span>
+          <span class="mono text-xs text-[#0D9488]">Claude, Gemini, Grok, Kimi</span>
+        </div>
+        <div class="stack-layer active-layer">
+          <span>Local Execution</span>
+          <span class="mono text-xs text-[#0D9488]">Ollama, LM Studio, OpenCode</span>
+        </div>
+        <div class="stack-layer">
+          <span>Low-Level Runtime</span>
+          <span class="mono text-xs text-[#0D9488]">Process, HTTP, Codex</span>
+        </div>
+      </div>
+
+      <div class="w-1/2 flex flex-col justify-center">
+        <div class="mono mb-6 text-[#0D9488]">The Model Discovery Wedge</div>
+        <div class="p-6 bg-[#111827] border border-[#1E293B] mb-8">
+          <div class="text-xl font-bold mb-4">Discovery as a Service</div>
+          <p class="text-sm text-[#94A3B8] leading-relaxed">Implemented <code class="bg-[#0B1320] px-1">ModelDiscoveryService</code> provides a unified API to test connectivity, authenticate, and cache available models across Together, Grok, DeepSeek, vLLM, and first-party providers.</p>
+        </div>
+        <div class="space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-4 h-px bg-[#0D9488] mt-2"></div>
+            <p class="text-sm text-[#94A3B8]">Neutrality allows the customer to bring their own model, retaining data sovereignty.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-4 h-px bg-[#0D9488] mt-2"></div>
+            <p class="text-sm text-[#94A3B8]">Automatic fallback routing ensures reliability when individual providers fail.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-4 h-px bg-[#0D9488] mt-2"></div>
+            <p class="text-sm text-[#94A3B8]">Unified cost semantics normalize pricing across tokens, infra, and human review.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">[ 07 / 14 ]</div>
+  </div>
+</body>
+</html>

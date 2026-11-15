@@ -475,16 +475,16 @@ export function ModelExplorer() {
                         {adapter.name}
                       </span>
                       {adapter.badge && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-muted text-muted-foreground border border-border">
+                        <span className="px-1.5 py-0.5 rounded text-(length:--text-nano) font-mono bg-muted text-muted-foreground border border-border">
                           {adapter.badge}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">
+                    <p className="text-(length:--text-micro) text-muted-foreground line-clamp-2 mt-0.5">
                       {adapter.description}
                     </p>
                   </div>
-                  <div className="mt-2.5 pt-2 border-t border-border/40 flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+                  <div className="mt-2.5 pt-2 border-t border-border/40 flex items-center justify-between text-(length:--text-nano) font-mono text-muted-foreground">
                     <span className="uppercase">{adapter.category}</span>
                     <span className={cn(isSelected ? "text-primary font-semibold" : "text-muted-foreground")}>
                       {isSelected ? "Active" : "Select"}
@@ -579,17 +579,17 @@ export function ModelExplorer() {
                   >
                     <div>
                       <div className="flex items-center justify-between gap-1 mb-1">
-                        <span className="font-mono text-xs font-semibold text-foreground truncate max-w-[180px]">
+                        <span className="font-mono text-xs font-semibold text-foreground truncate max-w-44">
                           {model.id}
                         </span>
                         {isSelected && <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />}
                       </div>
-                      <p className="text-[11px] text-muted-foreground line-clamp-1">
+                      <p className="text-(length:--text-micro) text-muted-foreground line-clamp-1">
                         {model.label || model.id}
                       </p>
                     </div>
 
-                    <div className="mt-2 pt-1.5 border-t border-border/40 flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+                    <div className="mt-2 pt-1.5 border-t border-border/40 flex items-center justify-between text-(length:--text-nano) font-mono text-muted-foreground">
                       <span className="capitalize">{actualAdapterType.split("_")[0]}</span>
                       <span className={cn(isSelected ? "text-primary font-semibold" : "")}>
                         {isSelected ? "Selected" : "Pick"}
@@ -613,7 +613,7 @@ export function ModelExplorer() {
                 {selectedModelId || "(Select a model)"}
               </span>
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-(length:--text-micro) text-muted-foreground">
               Authentic backend dispatch · No silent fallbacks
             </div>
           </div>
@@ -676,7 +676,7 @@ export function ModelExplorer() {
                       )}
                       <div>
                         <div className="font-semibold">{c.code}</div>
-                        <div className="text-[11px] opacity-90">{c.message}</div>
+                        <div className="text-(length:--text-micro) opacity-90">{c.message}</div>
                       </div>
                     </div>
                   ))}
@@ -745,7 +745,7 @@ export function ModelExplorer() {
                       )}
                       Execution via: <span className="text-primary">{taskResult.modelUsed}</span>
                     </span>
-                    <span className="text-muted-foreground text-[11px]">
+                    <span className="text-muted-foreground text-(length:--text-micro)">
                       Exit: {taskResult.exitCode}
                     </span>
                   </div>
@@ -762,7 +762,7 @@ export function ModelExplorer() {
                     </div>
                   )}
 
-                  <div className="pt-1.5 border-t border-border/40 flex items-center justify-between text-[11px] text-muted-foreground">
+                  <div className="pt-1.5 border-t border-border/40 flex items-center justify-between text-(length:--text-micro) text-muted-foreground">
                     <span>Tokens: {taskResult.usage?.inputTokens ?? 0} in / {taskResult.usage?.outputTokens ?? 0} out</span>
                     <span className="text-emerald-600 dark:text-emerald-400">Ponytail Layer Applied</span>
                   </div>

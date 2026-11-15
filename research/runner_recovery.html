@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B1320; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    .slide-container { width: 1280px; min-height: 720px; position: relative; padding: 48px; display: flex; flex-direction: column; }
+    .top-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0D9488; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; text-transform: uppercase; color: #94A3B8; }
+    .heading { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+    .grid-line { height: 1px; background: #1E293B; width: 100%; }
+    .page-num { position: absolute; bottom: 48px; right: 48px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    .seq-grid { display: grid; grid-template-columns: 1fr 2px 1fr; gap: 24px; flex: 1; margin-top: 24px; }
+    .lifeline { width: 2px; background: #1E293B; height: 100%; margin: 0 auto; position: relative; }
+    .arrow-r::after { content: '→'; position: absolute; left: 50%; color: #0D9488; transform: translateX(-50%); font-size: 20px; }
+    .arrow-l::after { content: '←'; position: absolute; left: 50%; color: #94A3B8; transform: translateX(-50%); font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="top-line"></div>
+    <div class="flex justify-between items-start mb-8">
+      <div class="mono">Section 03 // Technical Deep-Dive</div>
+      <div class="heading">Runner Recovery is a Technical Asset</div>
+    </div>
+
+    <div class="flex gap-12 flex-1">
+      <div class="w-2/3 flex flex-col">
+        <div class="flex justify-between px-8 mb-4">
+          <div class="mono text-[#0D9488]">Rust Supervisor</div>
+          <div class="mono text-[#94A3B8]">Control Plane</div>
+        </div>
+        <div class="seq-grid">
+          <div class="space-y-12 pt-8">
+            <div class="p-2 border border-[#0D9488] bg-[#0D9488]/5 text-xs">Write Event to Durable Outbox</div>
+            <div class="h-4"></div>
+            <div class="h-4"></div>
+            <div class="p-2 border border-[#1E293B] bg-[#111827] text-xs">Acknowledge sourceSeq: N</div>
+            <div class="p-2 border border-[#0D9488] bg-[#0D9488]/5 text-xs">Clear acknowledged outbox</div>
+          </div>
+          <div class="lifeline">
+            <div class="absolute top-10 arrow-r w-full"></div>
+            <div class="absolute top-28 arrow-l w-full"></div>
+          </div>
+          <div class="space-y-12 pt-8">
+            <div class="h-4"></div>
+            <div class="p-2 border border-[#1E293B] bg-[#111827] text-xs">Commit / Deduplicate Event</div>
+            <div class="h-4"></div>
+            <div class="h-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-1/3 flex flex-col justify-center">
+        <div class="mono mb-4 text-[#0D9488]">Verified Durable State</div>
+        <ul class="space-y-6 text-xs text-[#94A3B8]">
+          <li>
+            <strong class="text-[#F8FAFC] block mb-1">Atomic Private State</strong>
+            Mode <code class="bg-[#111827] px-1">0600</code> storage of cursors, unacked envelopes, and command digests.
+          </li>
+          <li>
+            <strong class="text-[#F8FAFC] block mb-1">Authenticated Transport</strong>
+            HMAC-SHA-256 proofs and transcript-bound challenge/response.
+          </li>
+          <li>
+            <strong class="text-[#D97706] block mb-1">Deployment Caveat</strong>
+            Static audit of <code class="bg-[#111827] px-1">durable-recovery.md</code> notes production bridge over WSS is a future phase.
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="page-num">[ 08 / 14 ]</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B1320; color: #F8FAFC; font-family: 'Inter', sans-serif; }
+    .slide-container { width: 1280px; min-height: 720px; position: relative; padding: 48px; display: flex; flex-direction: column; }
+    .top-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #0D9488; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 14px; text-transform: uppercase; color: #94A3B8; }
+    .heading { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+    .grid-line { height: 1px; background: #1E293B; width: 100%; }
+    .page-num { position: absolute; bottom: 48px; right: 48px; color: #94A3B8; font-family: 'JetBrains Mono', monospace; }
+    .status-teal { color: #0D9488; border-left: 2px solid #0D9488; padding-left: 12px; }
+    .status-amber { color: #D97706; border-left: 2px solid #D97706; padding-left: 12px; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="top-line"></div>
+    <div class="flex justify-between items-start mb-12">
+      <div class="mono">Section 01 // Strategy Overview</div>
+      <div class="heading">Executive Thesis</div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-12 flex-1">
+      <div class="flex flex-col">
+        <div class="mono mb-4 text-[#0D9488]">The Differentiator</div>
+        <div class="text-3xl font-bold mb-6">Orchestration Persistence</div>
+        <p class="text-[#94A3B8] leading-relaxed mb-6">GeetorusAI is not a "wrapper" but a stateful infrastructure for agent workflows. The implementation of heartbeat runs, durable transport, and recovery logic provides a reliability floor that generic frameworks lack.</p>
+        <div class="status-teal mono">Verified Implementation</div>
+      </div>
+
+      <div class="flex flex-col">
+        <div class="mono mb-4 text-[#D97706]">The Gap</div>
+        <div class="text-3xl font-bold mb-6">Governance productization</div>
+        <p class="text-[#94A3B8] leading-relaxed mb-6">While budgets, approvals, and sandboxing are implemented in code, the product currently lacks the "Governance UX" required for enterprise adoption. It is a technical foundation awaiting a management layer.</p>
+        <div class="status-amber mono">Partially Implemented</div>
+      </div>
+
+      <div class="flex flex-col">
+        <div class="mono mb-4 text-[#0D9488]">The Decision</div>
+        <div class="text-3xl font-bold mb-6">Focus on Operations</div>
+        <p class="text-[#94A3B8] leading-relaxed mb-6">Recommend pivoting from "Agent UI" to "Agent Control Plane." The value is in the portable, neutral, and reliable execution of high-trust tasks across disparate models and providers.</p>
+        <div class="status-teal mono">Strategic Recommendation</div>
+      </div>
+    </div>
+
+    <div class="page-num">[ 02 / 14 ]</div>
+  </div>
+</body>
+</html>

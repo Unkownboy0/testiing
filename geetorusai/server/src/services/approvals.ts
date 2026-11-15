@@ -140,6 +140,46 @@ export function approvalService(db: Db) {
       return updated;
     },
 
+    reapExpiredApprovals: async (companyId?: string, defaultExpirationMs = 7 * 24 * 60 * 60 * 1000) => {
+      const now = new Date();
+      const cutoff = new Date(now.getTime() - defaultExpirationMs);
+      const conditions = [inArray(approvals.status, resolvableStatuses)];
+      if (companyId) conditions.push(eq(approvals.companyId, companyId));
+
+      const candidates = await db
+        .select()
+        .from(approvals)
+        .where(and(...conditions));
+
+      const expiredIds: string[] = [];
+      for (const candidate of candidates) {
+        const payload = (candidate.payload ?? {}) as Record<string, unknown>;
+        let isExpired = false;
+        if (payload?.expiresAt && typeof payload.expiresAt === "string") {
+          const exp = new Date(payload.expiresAt);
+          if (!isNaN(exp.getTime()) && exp <= now) {
+            isExpired = true;
+          }
+        } else if (candidate.createdAt <= cutoff) {
+          isExpired = true;
+        }
+
+        if (isExpired) {
+          await db
+            .update(approvals)
+            .set({
+              status: "expired",
+              decisionNote: "Approval expired automatically due to expiration deadline or inactivity",
+              decidedAt: now,
+              updatedAt: now,
+            })
+            .where(and(eq(approvals.id, candidate.id), inArray(approvals.status, resolvableStatuses)));
+          expiredIds.push(candidate.id);
+        }
+      }
+      return expiredIds;
+    },
+
     approve: async (id: string, decidedByUserId: string, decisionNote?: string | null) => {
       const { approval: updated, applied } = await resolveApproval(
         id,
