@@ -36,6 +36,7 @@ import {
   readGeetorusRuntimeSkillEntries,
   readGeetorusIssueWorkModeFromContext,
   joinPromptSections,
+  tokenSaverPromptSection,
   buildInvocationEnvForLogs,
   ensureAbsoluteDirectory,
   ensurePathInEnv,
@@ -859,6 +860,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     : renderTemplate(promptTemplate, templateData);
   const sessionHandoffNote = asString(context.geetorusSessionHandoffMarkdown, "").trim();
   const prompt = joinPromptSections([
+    tokenSaverPromptSection(!sessionId),
     renderedBootstrapPrompt,
     wakePrompt,
     sessionHandoffNote,

@@ -51,6 +51,7 @@ import {
   DEFAULT_GEETORUS_AGENT_PROMPT_TEMPLATE,
   DEFAULT_GEETORUS_CONVERSATION_PROMPT_TEMPLATE,
   joinPromptSections,
+  tokenSaverPromptSection,
 } from "@geetorusai/adapter-utils/server-utils";
 import {
   parseLocalProcessFilesystemScope,
@@ -1206,6 +1207,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       : renderTemplate(promptTemplate, templateData);
     const sessionHandoffNote = asString(context.geetorusSessionHandoffMarkdown, "").trim();
     const prompt = joinPromptSections([
+      tokenSaverPromptSection(!sessionId),
       promptInstructionsPrefix,
       renderedBootstrapPrompt,
       wakePrompt,

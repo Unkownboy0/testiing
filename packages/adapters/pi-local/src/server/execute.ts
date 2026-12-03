@@ -33,6 +33,7 @@ import {
   buildGeetorusEnv,
   buildRuntimeToolsEnv,
   joinPromptSections,
+  tokenSaverPromptSection,
   buildInvocationEnvForLogs,
   ensureAbsoluteDirectory,
   ensureGeetorusSkillSymlink,
@@ -633,6 +634,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       : renderTemplate(promptTemplate, templateData);
     const sessionHandoffNote = asString(context.geetorusSessionHandoffMarkdown, "").trim();
     const userPrompt = joinPromptSections([
+      tokenSaverPromptSection(!canResumeSession),
       renderedBootstrapPrompt,
       wakePrompt,
       taskContextNote,

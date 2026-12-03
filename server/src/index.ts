@@ -44,6 +44,7 @@ import detectPort from "detect-port";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { logger } from "./middleware/logger.js";
+import { startHeadroomSidecar } from "./services/headroom-sidecar.js";
 import { setStartupRecoveryPhase } from "./startup-recovery-state.js";
 import {
   StartupRefusalError,
@@ -952,6 +953,8 @@ async function startServerWithDatabaseTeardown(
   process.env.GEETORUS_RUNTIME_API_URL = runtimeApiUrl;
   process.env.GEETORUS_RUNTIME_API_CANDIDATES_JSON = JSON.stringify(runtimeApiCandidates);
   process.env.GEETORUS_API_URL = configuredApiUrl;
+  // Background token compression; never blocks or fails startup.
+  void startHeadroomSidecar().catch((err) => logger.warn({ err }, "headroom sidecar error"));
 
   let startupListenerBound = false;
   try {

@@ -28,6 +28,7 @@ import {
   ensureAbsoluteDirectory,
   ensurePathInEnv,
   joinPromptSections,
+  tokenSaverPromptSection,
   materializeGeetorusSkillCopy,
   parseObject,
   readGeetorusIssueWorkModeFromContext,
@@ -507,6 +508,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     const geetorusEnvNote = renderGeetorusEnvNote(env);
     const apiAccessNote = renderApiAccessNote(env);
     const prompt = joinPromptSections([
+      tokenSaverPromptSection(!sessionId),
       wakePrompt,
       taskContextNote,
       sessionHandoffNote,

@@ -18,6 +18,7 @@ import {
   buildGeetorusEnv,
   buildRuntimeToolsEnv,
   joinPromptSections,
+  tokenSaverPromptSection,
   parseObject,
   readGeetorusIssueWorkModeFromContext,
   renderGeetorusWakePrompt,
@@ -434,6 +435,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       : renderTemplate(promptTemplate, templateData).trim();
   const geetorusEnvNote = renderGeetorusEnvNote(remoteEnv);
   const prompt = joinPromptSections([
+    tokenSaverPromptSection(!canReuseSession),
     instructions.prefix,
     renderedBootstrapPrompt,
     wakePrompt,

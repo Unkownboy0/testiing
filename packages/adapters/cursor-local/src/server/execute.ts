@@ -50,6 +50,7 @@ import {
   DEFAULT_GEETORUS_AGENT_PROMPT_TEMPLATE,
   DEFAULT_GEETORUS_CONVERSATION_PROMPT_TEMPLATE,
   joinPromptSections,
+  tokenSaverPromptSection,
 } from "@geetorusai/adapter-utils/server-utils";
 import { DEFAULT_CURSOR_LOCAL_MODEL, SANDBOX_INSTALL_COMMAND } from "../index.js";
 import { parseCursorJsonl, isCursorUnknownSessionError } from "./parse.js";
@@ -585,6 +586,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const sessionHandoffNote = asString(context.geetorusSessionHandoffMarkdown, "").trim();
   const geetorusEnvNote = renderGeetorusEnvNote(env);
   const prompt = joinPromptSections([
+    tokenSaverPromptSection(!sessionId),
     instructionsPrefix,
     renderedBootstrapPrompt,
     wakePrompt,

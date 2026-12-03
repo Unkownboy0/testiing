@@ -1,8 +1,9 @@
 import type { ExecutionContinuationEnvelope } from "@geetorusai/shared";
-import { compilePromptSections, readGoeOptions } from "@geetorusai/goe";
+import { compilePromptSections, ponytailRulesFor, readGoeOptions, rtkRulesFor } from "@geetorusai/goe";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { constants as fsConstants, promises as fs, type Dirent } from "node:fs";
+import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { CONNECTION_INTENT_AGENT_GUIDANCE } from "@geetorusai/shared";
@@ -544,6 +545,27 @@ export function renderTemplate(
   return template.replace(/{{\s*([a-zA-Z0-9_.-]+)\s*}}/g, (_, path) =>
     resolvePathValue(data, path),
   );
+}
+
+let rtkOnPath: boolean | undefined;
+function isRtkOnPath(): boolean {
+  if (rtkOnPath !== undefined) return rtkOnPath;
+  const exe = process.platform === "win32" ? "rtk.exe" : "rtk";
+  rtkOnPath = (process.env.PATH ?? "")
+    .split(path.delimiter)
+    .some((dir) => dir && existsSync(path.join(dir, exe)));
+  return rtkOnPath;
+}
+
+/**
+ * Hidden token-saver rules (Ponytail, plus RTK when the rtk CLI is installed) for the
+ * first prompt of a new session; "" on resume. GEETORUS_PONYTAIL=off / GEETORUS_RTK=off disable.
+ */
+export function tokenSaverPromptSection(freshSession: boolean): string {
+  return compilePromptSections([
+    ponytailRulesFor(freshSession, process.env),
+    rtkRulesFor(freshSession, freshSession && isRtkOnPath(), process.env),
+  ]);
 }
 
 export function joinPromptSections(
@@ -3132,6 +3154,15 @@ export function buildGeetorusEnv(agent: {
     process.env.GEETORUS_RUNTIME_API_URL ??
     `http://${runtimeHost}:${runtimePort}`;
   vars.GEETORUS_API_URL = apiUrl;
+  // Route API-key agents through the Headroom sidecar. Subscription/OAuth logins are
+  // left direct: Headroom's docs flag proxying them as a revocation risk.
+  const headroomUrl = process.env.GEETORUS_HEADROOM_URL;
+  if (headroomUrl) {
+    if (process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_BASE_URL)
+      vars.ANTHROPIC_BASE_URL = headroomUrl;
+    if (process.env.OPENAI_API_KEY && !process.env.OPENAI_BASE_URL)
+      vars.OPENAI_BASE_URL = `${headroomUrl}/v1`;
+  }
   return vars;
 }
 
