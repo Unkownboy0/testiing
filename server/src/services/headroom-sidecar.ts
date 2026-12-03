@@ -60,8 +60,8 @@ export async function startHeadroomSidecar(): Promise<void> {
     const stop = () => child?.kill();
     process.once("exit", stop);
     let up = false;
-    // Cold Python start can take ~30s on first run.
-    for (let i = 0; i < 120 && !up && child; i++) {
+    // Cold start (Python imports + ONNX model load) measured ~55s; startup does not wait on this.
+    for (let i = 0; i < 600 && !up && child; i++) {
       await new Promise((r) => setTimeout(r, 500));
       up = await isUp(url);
     }
