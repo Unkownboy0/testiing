@@ -102,6 +102,21 @@ async function readJsonObject(filepath: string): Promise<Record<string, unknown>
   }
 }
 
+/** OpenCode external_directory rules: deny by default, allow each dir (last match wins). */
+export function buildExternalDirectoryRules(
+  dirs: Array<string | undefined>,
+): Record<string, "allow" | "deny"> {
+  const rules: Record<string, "allow" | "deny"> = { "*": "deny" };
+  for (const dir of dirs) {
+    const trimmed = dir?.trim();
+    if (!trimmed) continue;
+    const posix = trimmed.replace(/\\/g, "/").replace(/\/+$/, "");
+    rules[posix] = "allow";
+    rules[`${posix}/**`] = "allow";
+  }
+  return rules;
+}
+
 export async function prepareOpenCodeRuntimeConfig(input: {
   env: Record<string, string>;
   config: Record<string, unknown>;
@@ -205,11 +220,28 @@ export async function prepareOpenCodeRuntimeConfig(input: {
     }
   }
 
+  // Paths outside the run cwd are denied except the run's own working dirs: a blanket
+  // "allow" let a live agent commit, pull and reset the host repo it was not assigned.
+  // Deny (not "ask") keeps headless runs from hanging on approval prompts.
+  const allowExternal = asBoolean(input.config.allowExternalDirectories, false);
+  const externalDirectory = allowExternal
+    ? "allow"
+    : buildExternalDirectoryRules([
+        input.env.AGENT_HOME,
+        input.env.GEETORUS_RUN_SCRATCH_DIR,
+        input.env.GEETORUS_TASK_SCRATCH_DIR,
+        input.env.GEETORUS_TMPDIR,
+        input.env.TMPDIR,
+        runtimeConfigHome,
+      ]);
+  notes[0] = allowExternal
+    ? "Injected runtime OpenCode config with permission.external_directory=allow (allowExternalDirectories)."
+    : "Injected runtime OpenCode config denying paths outside the run cwd except its own scratch/home dirs.";
   const nextConfig: Record<string, unknown> = {
     ...existingConfig,
     permission: {
       ...existingPermission,
-      external_directory: "allow",
+      external_directory: externalDirectory,
     },
   };
   if (Object.keys(nextProvider).length > 0) {
