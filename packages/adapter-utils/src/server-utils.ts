@@ -12,6 +12,10 @@ import {
   buildLocalProcessSandboxSpawnTarget,
   type LocalProcessSandboxOptions,
 } from "./local-process-sandbox.js";
+import {
+  buildMacSeatbeltSpawnTarget,
+  prepareWindowsLowIntegrity,
+} from "./local-process-sandbox-portable.js";
 import { buildSshSpawnTarget, type SshRemoteExecutionSpec } from "./ssh.js";
 import { redactCommandText } from "./command-redaction.js";
 import { geetorusChatFilePreparationDelivery } from "./chat-file-delivery.js";
@@ -3599,6 +3603,33 @@ async function resolveSpawnTarget(
 
   const resolved = await resolveCommandPath(command, cwd, env);
   const executable = resolved ?? command;
+
+  if (options.localProcessSandbox && process.platform !== "linux") {
+    if (!resolved) {
+      throw new Error(`Command not found in PATH: "${command}"`);
+    }
+    const sandbox = options.localProcessSandbox;
+    // Built-in write confinement (no install). Network scopes need the Linux proxy bridge,
+    // so refuse rather than run with a scope that is silently not enforced.
+    if (sandbox.networkScope) {
+      throw new Error(
+        `Local process network scope is supported only on Linux; this host is ${process.platform}. Remove networkScope or run on Linux.`,
+      );
+    }
+    if (sandbox.filesystemScope !== "workspace") {
+      throw new Error("Local process sandbox requires filesystemScope: \"workspace\".");
+    }
+    if (process.platform === "win32") {
+      const lowCmd = await prepareWindowsLowIntegrity(sandbox);
+      const commandLine = `"${[quoteForCmd(executable), ...args.map(quoteForCmd)].join(" ")}"`;
+      return { command: lowCmd, args: ["/d", "/s", "/c", commandLine], windowsVerbatimArguments: true };
+    }
+    if (process.platform === "darwin") {
+      const target = await buildMacSeatbeltSpawnTarget({ executable, args, cwd, options: sandbox });
+      return { command: target.command, args: target.args };
+    }
+    throw new Error(`Local process sandbox is not supported on ${process.platform}.`);
+  }
 
   if (options.localProcessSandbox) {
     if (!resolved) {

@@ -64,6 +64,11 @@ import { removeMaintainerOnlySkillSymlinks } from "@geetorusai/adapter-utils/ser
 import { prepareOpenCodeRuntimeConfig, prepareManagedOpenCodeRemoteHomes } from "./runtime-config.js";
 import { SANDBOX_INSTALL_COMMAND } from "../index.js";
 import { resolveOpenCodeSkillsHome } from "./skills.js";
+import {
+  parseLocalProcessFilesystemScope,
+  parseLocalProcessSandboxExtraPaths,
+  type LocalProcessSandboxOptions,
+} from "@geetorusai/adapter-utils/local-process-sandbox";
 import { execFile } from "node:child_process";
 
 const standaloneSupportCache = new Map<string, Promise<boolean>>();
@@ -354,9 +359,51 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   if (authToken) {
     env.GEETORUS_API_KEY = authToken;
   }
+  // Built-in sandbox (filesystemScope: "workspace"): OpenCode may write only the workspace,
+  // its runtime config and a per-agent data home. Its data/cache/state move into that home
+  // so the confined process never needs the user's real ~/.local/share/opencode.
+  const filesystemScope = parseLocalProcessFilesystemScope(config.filesystemScope);
+  const sandboxHome =
+    filesystemScope && !executionTargetIsRemote
+      ? path.join(os.tmpdir(), "geetorus-opencode-sandbox", agent.id)
+      : null;
+  if (sandboxHome) {
+    for (const [key, sub] of [
+      ["XDG_DATA_HOME", "data"],
+      ["XDG_CACHE_HOME", "cache"],
+      ["XDG_STATE_HOME", "state"],
+      ["TEMP", "tmp"],
+      ["TMP", "tmp"],
+      ["TMPDIR", "tmp"],
+    ] as const) {
+      env[key] = path.join(sandboxHome, sub);
+      await fs.mkdir(env[key], { recursive: true });
+    }
+    // Copy provider logins in; refreshed each run so re-logins on the host carry over.
+    const hostAuth = path.join(os.homedir(), ".local", "share", "opencode", "auth.json");
+    const sandboxAuthDir = path.join(env.XDG_DATA_HOME, "opencode");
+    await fs.mkdir(sandboxAuthDir, { recursive: true });
+    await fs.copyFile(hostAuth, path.join(sandboxAuthDir, "auth.json")).catch(() => {});
+  }
   const preparedRuntimeConfig = await prepareOpenCodeRuntimeConfig({ env, config });
   const localRuntimeConfigHome =
     preparedRuntimeConfig.notes.length > 0 ? preparedRuntimeConfig.env.XDG_CONFIG_HOME : "";
+  const localProcessSandbox: LocalProcessSandboxOptions | null = sandboxHome
+    ? {
+        workspaceDir: effectiveExecutionCwd,
+        filesystemScope,
+        homeDir: sandboxHome,
+        managedPaths: localRuntimeConfigHome ? [{ path: localRuntimeConfigHome, access: "rw" }] : [],
+        extraPaths: parseLocalProcessSandboxExtraPaths(config.filesystemExtraPaths),
+        command: asString(config.filesystemSandboxCommand, "bwrap"),
+      }
+    : null;
+  if (localProcessSandbox) {
+    await onLog(
+      "stdout",
+      `[geetorus] Built-in sandbox on (${process.platform}): writes confined to ${effectiveExecutionCwd}.\n`,
+    );
+  }
   try {
     const runtimeEnv = Object.fromEntries(
       Object.entries(ensurePathInEnv({ ...process.env, ...preparedRuntimeConfig.env })).filter(
@@ -683,6 +730,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
         stdin: prompt,
         timeoutSec,
         graceSec,
+        localProcessSandbox,
         onSpawn,
         onRuntimeProgress: ctx.onRuntimeProgress,
         onLog,

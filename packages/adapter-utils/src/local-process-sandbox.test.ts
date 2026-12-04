@@ -277,7 +277,8 @@ describe("local process sandbox", () => {
     }
   });
 
-  it("fails clearly when Bubblewrap is unavailable", async () => {
+  // Bubblewrap is the Linux path; Windows/macOS use the built-in portable sandbox.
+  it.runIf(process.platform === "linux")("fails clearly when Bubblewrap is unavailable", async () => {
     const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "geetorus-fs-sandbox-missing-"));
     cleanup.push(workspace);
     await expect(
