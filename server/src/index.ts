@@ -27,6 +27,8 @@ import {
   createDb,
   ensurePostgresDatabase,
   formatEmbeddedPostgresError,
+  isStaleEmbeddedPostgresLock,
+  reapOrphanedEmbeddedPostgres,
   getPostgresDataDirectory,
   inspectMigrations,
   applyPendingMigrations,
@@ -572,7 +574,17 @@ async function startServerWithDatabaseTeardown(
           rmSync(postmasterPidFile, { force: true });
         }
         try {
-          await embeddedPostgres.start();
+          try {
+            await embeddedPostgres.start();
+          } catch (firstErr) {
+            // Orphans from a hard-killed earlier run hold the lock; stop them and retry once.
+            if (!isStaleEmbeddedPostgresLock(logBuffer.getRecentLogs(), firstErr)) throw firstErr;
+            const reaped = await reapOrphanedEmbeddedPostgres((m) => logger.warn(m));
+            if (reaped.length === 0) throw firstErr;
+            rmSync(postmasterPidFile, { force: true });
+            embeddedPostgres = createEmbeddedPostgres();
+            await embeddedPostgres.start();
+          }
         } catch (err) {
           logEmbeddedPostgresFailure("start", err);
           throw formatEmbeddedPostgresError(err, {

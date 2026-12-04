@@ -4,6 +4,7 @@ import path from "node:path";
 import { ensurePostgresDatabase, getPostgresDataDirectory } from "./client.js";
 import { createEmbeddedPostgresLogBuffer, formatEmbeddedPostgresError } from "./embedded-postgres-error.js";
 import { prepareEmbeddedPostgresNativeRuntime } from "./embedded-postgres-native.js";
+import { isStaleEmbeddedPostgresLock, reapOrphanedEmbeddedPostgres } from "./embedded-postgres-orphans.js";
 import { resolveDatabaseTarget } from "./runtime-config.js";
 
 type EmbeddedPostgresInstance = {
@@ -136,7 +137,7 @@ async function ensureEmbeddedPostgresConnection(
     };
   }
 
-  const instance = new EmbeddedPostgres({
+  const createInstance = () => new EmbeddedPostgres({
     databaseDir: dataDir,
     user: "geetorus",
     password: "geetorus",
@@ -146,6 +147,7 @@ async function ensureEmbeddedPostgresConnection(
     onLog: logBuffer.append,
     onError: logBuffer.append,
   });
+  let instance = createInstance();
 
   if (!existsSync(path.resolve(dataDir, "PG_VERSION"))) {
     try {
@@ -162,7 +164,17 @@ async function ensureEmbeddedPostgresConnection(
     rmSync(postmasterPidFile, { force: true });
   }
   try {
-    await instance.start();
+    try {
+      await instance.start();
+    } catch (firstError) {
+      // Orphans from a hard-killed earlier run hold the lock; stop them and retry once.
+      if (!isStaleEmbeddedPostgresLock(logBuffer.getRecentLogs(), firstError)) throw firstError;
+      const reaped = await reapOrphanedEmbeddedPostgres((m) => process.emitWarning(m));
+      if (reaped.length === 0) throw firstError;
+      rmSync(postmasterPidFile, { force: true });
+      instance = createInstance();
+      await instance.start();
+    }
   } catch (error) {
     throw formatEmbeddedPostgresError(error, {
       fallbackMessage: `Failed to start embedded PostgreSQL on port ${selectedPort}`,
