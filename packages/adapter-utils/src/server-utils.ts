@@ -3,7 +3,7 @@ import { compilePromptSections, ponytailRulesFor, readGoeOptions, rtkRulesFor } 
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { constants as fsConstants, promises as fs, type Dirent } from "node:fs";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { CONNECTION_INTENT_AGENT_GUIDANCE } from "@geetorusai/shared";
@@ -547,15 +547,39 @@ export function renderTemplate(
   );
 }
 
-let rtkOnPath: boolean | undefined;
-function isRtkOnPath(): boolean {
-  if (rtkOnPath !== undefined) return rtkOnPath;
+/**
+ * Find the rtk CLI: PATH, RTK_BIN, or the winget install folders (winget only updates PATH
+ * for new shells, so a long-running server may not see it). When found off-PATH, its folder
+ * is appended to this process PATH so agent child processes can run `rtk`.
+ */
+function resolveRtkOnPath(): boolean {
+  if (process.env.GEETORUS_RTK === "off") return false;
   const exe = process.platform === "win32" ? "rtk.exe" : "rtk";
-  rtkOnPath = (process.env.PATH ?? "")
-    .split(path.delimiter)
-    .some((dir) => dir && existsSync(path.join(dir, exe)));
-  return rtkOnPath;
+  const pathKey =
+    process.env.PATH !== undefined || process.platform !== "win32" ? "PATH" : "Path";
+  const pathDirs = (process.env[pathKey] ?? "").split(path.delimiter);
+  if (pathDirs.some((dir) => dir && existsSync(path.join(dir, exe)))) return true;
+  const candidates: string[] = [];
+  if (process.env.RTK_BIN) candidates.push(path.dirname(process.env.RTK_BIN));
+  const localAppData = process.env.LOCALAPPDATA;
+  if (process.platform === "win32" && localAppData) {
+    candidates.push(path.join(localAppData, "Microsoft", "WinGet", "Links"));
+    const pkgRoot = path.join(localAppData, "Microsoft", "WinGet", "Packages");
+    try {
+      for (const name of readdirSync(pkgRoot)) {
+        if (name.startsWith("rtk-ai.rtk_")) candidates.push(path.join(pkgRoot, name));
+      }
+    } catch {
+      // no winget packages folder
+    }
+  }
+  const dir = candidates.find((d) => existsSync(path.join(d, exe)));
+  if (!dir) return false;
+  process.env[pathKey] = [process.env[pathKey], dir].filter(Boolean).join(path.delimiter);
+  return true;
 }
+// Resolved at load so PATH is fixed before any adapter builds a child env.
+const rtkOnPath = resolveRtkOnPath();
 
 /**
  * Hidden token-saver rules (Ponytail, plus RTK when the rtk CLI is installed) for the
@@ -564,7 +588,7 @@ function isRtkOnPath(): boolean {
 export function tokenSaverPromptSection(freshSession: boolean): string {
   return compilePromptSections([
     ponytailRulesFor(freshSession, process.env),
-    rtkRulesFor(freshSession, freshSession && isRtkOnPath(), process.env),
+    rtkRulesFor(freshSession, rtkOnPath, process.env),
   ]);
 }
 

@@ -64,6 +64,29 @@ import { removeMaintainerOnlySkillSymlinks } from "@geetorusai/adapter-utils/ser
 import { prepareOpenCodeRuntimeConfig, prepareManagedOpenCodeRemoteHomes } from "./runtime-config.js";
 import { SANDBOX_INSTALL_COMMAND } from "../index.js";
 import { resolveOpenCodeSkillsHome } from "./skills.js";
+import { execFile } from "node:child_process";
+
+const standaloneSupportCache = new Map<string, Promise<boolean>>();
+/** Whether this OpenCode build has `run --standalone` (v2+). Cached per command path. */
+function openCodeSupportsStandalone(
+  command: string,
+  cwd: string,
+  env: Record<string, string>,
+): Promise<boolean> {
+  let cached = standaloneSupportCache.get(command);
+  if (!cached) {
+    cached = new Promise<boolean>((resolve) => {
+      execFile(
+        command,
+        ["run", "--help"],
+        { cwd, env, timeout: 15_000, shell: process.platform === "win32", windowsHide: true },
+        (_err, stdout, stderr) => resolve(`${stdout}${stderr}`.includes("--standalone")),
+      );
+    });
+    standaloneSupportCache.set(command, cached);
+  }
+  return cached;
+}
 
 const __moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -621,8 +644,15 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     const printLogs = isTruthyEnvFlag(
       env.GEETORUS_OPENCODE_PRINT_LOGS ?? process.env.GEETORUS_OPENCODE_PRINT_LOGS,
     );
+    // OpenCode v2 routes `run` through a shared background service that works in the
+    // service's own directory, not this child's cwd. --standalone keeps the run in cwd.
+    const useStandalone =
+      !executionTargetIsRemote &&
+      process.env.GEETORUS_OPENCODE_STANDALONE !== "off" &&
+      (await openCodeSupportsStandalone(resolvedCommand, cwd, runtimeEnv));
     const buildArgs = (resumeSessionId: string | null) => {
       const args = ["run", "--format", "json"];
+      if (useStandalone) args.push("--standalone");
       if (printLogs) args.push("--print-logs");
       if (resumeSessionId) args.push("--session", resumeSessionId);
       if (effectiveModel) args.push("--model", effectiveModel);
