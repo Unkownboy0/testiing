@@ -362,6 +362,9 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   // Built-in sandbox (filesystemScope: "workspace"): OpenCode may write only the workspace,
   // its runtime config and a per-agent data home. Its data/cache/state move into that home
   // so the confined process never needs the user's real ~/.local/share/opencode.
+  // OpenCode resolves its project from PWD when set; an inherited PWD (e.g. the shell that
+  // started Geetorus) pointed live runs at the host repo instead of the agent's cwd.
+  if (!executionTargetIsRemote) env.PWD = effectiveExecutionCwd;
   const filesystemScope = parseLocalProcessFilesystemScope(config.filesystemScope);
   const sandboxHome =
     filesystemScope && !executionTargetIsRemote
@@ -378,6 +381,14 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     ] as const) {
       env[key] = path.join(sandboxHome, sub);
       await fs.mkdir(env[key], { recursive: true });
+    }
+    // Git Bash (MSYS) cannot start at Low integrity (NtCreateDirectoryObject fails), so the
+    // sandboxed shell tool uses Windows PowerShell, which runs fine at Low.
+    if (process.platform === "win32") {
+      env.SHELL = asString(
+        config.sandboxShell,
+        path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+      );
     }
     // Copy provider logins in; refreshed each run so re-logins on the host carry over.
     const hostAuth = path.join(os.homedir(), ".local", "share", "opencode", "auth.json");
