@@ -1,3 +1,4 @@
+import { prepareIsolatedOpenCodeDataHome } from "./isolated-data-home.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -247,7 +248,7 @@ async function buildOpenCodeSkillsDir(config: Record<string, unknown>): Promise<
   for (const entry of availableEntries) {
     if (!desiredNames.has(entry.key)) continue;
     if (isGeetorusSkillSourceMissing(entry)) continue;
-    await fs.symlink(entry.source, path.join(target, entry.runtimeName));
+    await fs.symlink(entry.source, path.join(target, entry.runtimeName), process.platform === "win32" ? "junction" : undefined);
   }
   return target;
 }
@@ -395,6 +396,9 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     const sandboxAuthDir = path.join(env.XDG_DATA_HOME, "opencode");
     await fs.mkdir(sandboxAuthDir, { recursive: true });
     await fs.copyFile(hostAuth, path.join(sandboxAuthDir, "auth.json")).catch(() => {});
+  } else if (!executionTargetIsRemote) {
+    const isolatedDataHome = prepareIsolatedOpenCodeDataHome(agent.id, env);
+    if (isolatedDataHome) env.XDG_DATA_HOME = isolatedDataHome;
   }
   const preparedRuntimeConfig = await prepareOpenCodeRuntimeConfig({ env, config });
   const localRuntimeConfigHome =

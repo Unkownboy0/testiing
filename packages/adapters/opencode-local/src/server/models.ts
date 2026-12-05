@@ -1,3 +1,4 @@
+import { prepareIsolatedOpenCodeDataHome } from "./isolated-data-home.js";
 import { createHash } from "node:crypto";
 import os from "node:os";
 import type { AdapterModel } from "@geetorusai/adapter-utils";
@@ -167,6 +168,9 @@ export async function discoverOpenCodeModels(
       OPENCODE_DISABLE_PROJECT_CONFIG: "true",
     }),
   );
+
+  const isolatedDataHome = prepareIsolatedOpenCodeDataHome("models-discovery", runtimeEnv);
+  if (isolatedDataHome) runtimeEnv.XDG_DATA_HOME = isolatedDataHome;
 
   const maxAttempts = MODELS_DISCOVERY_RETRY_DELAYS_MS.length + 1;
   let lastError: Error | undefined;

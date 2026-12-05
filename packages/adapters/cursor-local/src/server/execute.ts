@@ -131,7 +131,7 @@ async function buildCursorSkillsDir(config: Record<string, unknown>): Promise<st
   for (const entry of availableEntries) {
     if (!desiredNames.has(entry.key)) continue;
     if (isGeetorusSkillSourceMissing(entry)) continue;
-    await fs.symlink(entry.source, path.join(target, entry.runtimeName));
+    await fs.symlink(entry.source, path.join(target, entry.runtimeName), process.platform === "win32" ? "junction" : undefined);
   }
   return target;
 }
@@ -179,7 +179,7 @@ export async function ensureCursorSkillsInjected(
       `[geetorus] Removed maintainer-only Cursor skill "${skillName}" from ${skillsHome}\n`,
     );
   }
-  const linkSkill = options.linkSkill ?? ((source: string, target: string) => fs.symlink(source, target));
+  const linkSkill = options.linkSkill ?? ((source: string, target: string) => fs.symlink(source, target, process.platform === "win32" ? "junction" : undefined));
   for (const entry of skillsEntries) {
     const target = path.join(skillsHome, entry.runtimeName);
     try {

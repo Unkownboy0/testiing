@@ -1,3 +1,4 @@
+import { prepareIsolatedOpenCodeDataHome } from "./isolated-data-home.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -181,6 +182,10 @@ export async function testEnvironment(
       });
     }
     const runtimeEnv = normalizeEnv(ensurePathInEnv({ ...process.env, ...preparedRuntimeConfig.env }));
+    if (target?.kind !== "remote") {
+      const isolatedDataHome = prepareIsolatedOpenCodeDataHome("env-test", runtimeEnv);
+      if (isolatedDataHome) runtimeEnv.XDG_DATA_HOME = isolatedDataHome;
+    }
 
     const cwdInvalid = checks.some((check) => check.code === "opencode_cwd_invalid");
     if (cwdInvalid) {
